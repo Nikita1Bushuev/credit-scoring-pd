@@ -1,0 +1,197 @@
+{
+  "hardware": {
+    "os": "Windows 11",
+    "cpu": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+    "cpu_cores_physical": 8,
+    "cpu_cores_logical": 16,
+    "ram_gb": 15.4,
+    "gpu": "NVIDIA GeForce RTX 3060 Laptop GPU",
+    "pytorch_version": "2.6.0+cu124",
+    "ort_version": "1.20.1"
+  },
+  "process_rss_mb": 876.9,
+  "batch_benchmarks": [
+    {
+      "runtime": "PyTorch CPU",
+      "batch_size": 1,
+      "mean_ms": 0.2173,
+      "p50_ms": 0.2096,
+      "p95_ms": 0.2858,
+      "p99_ms": 0.3196,
+      "throughput_samples_sec": 4602.2
+    },
+    {
+      "runtime": "PyTorch GPU (NVIDIA GeForce RTX 3060 Laptop GPU)",
+      "batch_size": 1,
+      "mean_ms": 0.7615,
+      "p50_ms": 0.7493,
+      "p95_ms": 0.8658,
+      "p99_ms": 0.957,
+      "throughput_samples_sec": 1313.2
+    },
+    {
+      "runtime": "ONNX FP32 CPU",
+      "batch_size": 1,
+      "mean_ms": 0.0415,
+      "p50_ms": 0.0406,
+      "p95_ms": 0.0455,
+      "p99_ms": 0.0608,
+      "throughput_samples_sec": 24091.0
+    },
+    {
+      "runtime": "ONNX INT8 CPU",
+      "batch_size": 1,
+      "mean_ms": 0.0433,
+      "p50_ms": 0.0423,
+      "p95_ms": 0.0481,
+      "p99_ms": 0.0665,
+      "throughput_samples_sec": 23100.2
+    },
+    {
+      "runtime": "PyTorch CPU",
+      "batch_size": 32,
+      "mean_ms": 0.3166,
+      "p50_ms": 0.3094,
+      "p95_ms": 0.3447,
+      "p99_ms": 0.3877,
+      "throughput_samples_sec": 101070.1
+    },
+    {
+      "runtime": "PyTorch GPU (NVIDIA GeForce RTX 3060 Laptop GPU)",
+      "batch_size": 32,
+      "mean_ms": 0.9545,
+      "p50_ms": 0.9219,
+      "p95_ms": 1.304,
+      "p99_ms": 1.3819,
+      "throughput_samples_sec": 33524.7
+    },
+    {
+      "runtime": "ONNX FP32 CPU",
+      "batch_size": 32,
+      "mean_ms": 0.2925,
+      "p50_ms": 0.29,
+      "p95_ms": 0.3088,
+      "p99_ms": 0.3311,
+      "throughput_samples_sec": 109408.9
+    },
+    {
+      "runtime": "ONNX INT8 CPU",
+      "batch_size": 32,
+      "mean_ms": 0.2689,
+      "p50_ms": 0.2685,
+      "p95_ms": 0.2773,
+      "p99_ms": 0.3023,
+      "throughput_samples_sec": 119005.6
+    },
+    {
+      "runtime": "PyTorch CPU",
+      "batch_size": 256,
+      "mean_ms": 0.6108,
+      "p50_ms": 0.5836,
+      "p95_ms": 0.7085,
+      "p99_ms": 0.861,
+      "throughput_samples_sec": 419137.6
+    },
+    {
+      "runtime": "PyTorch GPU (NVIDIA GeForce RTX 3060 Laptop GPU)",
+      "batch_size": 256,
+      "mean_ms": 0.9691,
+      "p50_ms": 0.967,
+      "p95_ms": 1.0022,
+      "p99_ms": 1.0176,
+      "throughput_samples_sec": 264163.0
+    },
+    {
+      "runtime": "ONNX FP32 CPU",
+      "batch_size": 256,
+      "mean_ms": 1.9772,
+      "p50_ms": 1.9665,
+      "p95_ms": 2.0334,
+      "p99_ms": 2.1136,
+      "throughput_samples_sec": 129473.3
+    },
+    {
+      "runtime": "ONNX INT8 CPU",
+      "batch_size": 256,
+      "mean_ms": 1.7651,
+      "p50_ms": 1.7925,
+      "p95_ms": 1.8402,
+      "p99_ms": 1.8682,
+      "throughput_samples_sec": 145034.3
+    }
+  ],
+  "concurrent_load": [
+    {
+      "runtime": "PyTorch CPU",
+      "workers": 1,
+      "requests": 400,
+      "p50_ms": 0.2523,
+      "p95_ms": 0.3056,
+      "rps": 3480.6
+    },
+    {
+      "runtime": "PyTorch CPU",
+      "workers": 4,
+      "requests": 400,
+      "p50_ms": 1.804,
+      "p95_ms": 2.3931,
+      "rps": 2098.4
+    },
+    {
+      "runtime": "PyTorch CPU",
+      "workers": 8,
+      "requests": 400,
+      "p50_ms": 3.5594,
+      "p95_ms": 5.0695,
+      "rps": 2135.2
+    },
+    {
+      "runtime": "ONNX FP32 CPU",
+      "workers": 1,
+      "requests": 400,
+      "p50_ms": 0.0351,
+      "p95_ms": 0.0386,
+      "rps": 18911.0
+    },
+    {
+      "runtime": "ONNX FP32 CPU",
+      "workers": 4,
+      "requests": 400,
+      "p50_ms": 0.1438,
+      "p95_ms": 0.2461,
+      "rps": 21305.8
+    },
+    {
+      "runtime": "ONNX FP32 CPU",
+      "workers": 8,
+      "requests": 400,
+      "p50_ms": 0.2699,
+      "p95_ms": 0.5291,
+      "rps": 19693.8
+    },
+    {
+      "runtime": "ONNX INT8 CPU",
+      "workers": 1,
+      "requests": 400,
+      "p50_ms": 0.0501,
+      "p95_ms": 0.0561,
+      "rps": 14098.5
+    },
+    {
+      "runtime": "ONNX INT8 CPU",
+      "workers": 4,
+      "requests": 400,
+      "p50_ms": 0.1611,
+      "p95_ms": 0.2205,
+      "rps": 18123.5
+    },
+    {
+      "runtime": "ONNX INT8 CPU",
+      "workers": 8,
+      "requests": 400,
+      "p50_ms": 0.2957,
+      "p95_ms": 0.5107,
+      "rps": 19842.1
+    }
+  ]
+}

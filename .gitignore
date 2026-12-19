@@ -54,3 +54,5 @@ gx/
 
 !data/raw/*.dvc
 !reports/*.json
+
+!reports/*.md

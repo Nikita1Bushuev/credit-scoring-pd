@@ -1,0 +1,43 @@
+{
+  "samples_validated": 6000,
+  "threshold": 0.3,
+  "fp32_conversion_passed": true,
+  "atol": 0.0001,
+  "diff_vs_pytorch": {
+    "onnx_fp32": {
+      "max_abs_diff": 1.1920928955078125e-07,
+      "mean_abs_diff": 2.5140566961567856e-08,
+      "class_agreement": 1.0
+    },
+    "onnx_int8": {
+      "max_abs_diff": 0.11947394907474518,
+      "mean_abs_diff": 0.011111164465546608,
+      "class_agreement": 0.9863333333333333
+    }
+  },
+  "metrics": {
+    "pytorch_fp32": {
+      "roc_auc": 0.7738192321939227,
+      "precision": 0.5403963414634146,
+      "recall": 0.5342878673700076,
+      "f1": 0.537324744221296
+    },
+    "onnx_fp32": {
+      "roc_auc": 0.7738191515626899,
+      "precision": 0.5403963414634146,
+      "recall": 0.5342878673700076,
+      "f1": 0.537324744221296
+    },
+    "onnx_int8": {
+      "roc_auc": 0.7745608782740916,
+      "precision": 0.5574162679425837,
+      "recall": 0.5267520723436323,
+      "f1": 0.5416505230530801
+    }
+  },
+  "model_size_kb": {
+    "pytorch_pt": 525.88,
+    "onnx_fp32": 520.98,
+    "onnx_int8": 150.93
+  }
+}
