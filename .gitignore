@@ -64,3 +64,5 @@ gx/
 *.tfvars
 !*.tfvars.example
 .terraform.lock.hcl
+
+monitoring/reports/*.html
