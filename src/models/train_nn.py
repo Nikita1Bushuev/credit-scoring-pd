@@ -130,9 +130,7 @@ def train_nn(
 
         if val_auc > best_val_auc:
             best_val_auc = val_auc
-            best_state_dict = {
-                k: v.detach().cpu().clone() for k, v in model.state_dict().items()
-            }
+            best_state_dict = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
             epochs_no_improve = 0
         else:
             epochs_no_improve += 1

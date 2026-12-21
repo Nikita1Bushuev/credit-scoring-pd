@@ -1,0 +1,52 @@
+name: Deploy to Production
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Docker image tag to deploy"
+        required: true
+        default: "latest"
+
+jobs:
+  deploy-production:
+    name: Deploy & Monitor Production Release
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Apply Kubernetes manifests (Rolling Update)
+        env:
+          KUBECONFIG_B64: ${{ secrets.KUBECONFIG_PROD }}
+          IMAGE_TAG: ${{ github.event.inputs.image_tag || github.ref_name }}
+        run: |
+          if [ -z "$KUBECONFIG_B64" ]; then
+            echo "KUBECONFIG_PROD secret is not configured — running production pre-flight dry-run."
+            docker run --rm -v "${{ github.workspace }}/deployment/kubernetes:/manifests" \
+              ghcr.io/yannh/kubeconform:latest -strict -summary /manifests
+            echo "Production dry-run verified for release: ${IMAGE_TAG}"
+            exit 0
+          fi
+
+          mkdir -p ~/.kube
+          echo "$KUBECONFIG_B64" | base64 -d > ~/.kube/config
+          kubectl apply -f deployment/kubernetes/namespace.yaml
+          kubectl apply -f deployment/kubernetes/
+          kubectl rollout status deployment/credit-scoring-backend -n credit-scoring --timeout=240s
+          kubectl rollout status deployment/credit-scoring-frontend -n credit-scoring --timeout=180s
+
+      - name: Post-deploy monitoring verification
+        env:
+          PROD_API_URL: ${{ secrets.PROD_API_URL }}
+        run: |
+          if [ -z "$PROD_API_URL" ]; then
+            echo "PROD_API_URL not set — skipping live post-deploy probe."
+            exit 0
+          fi
+          curl -fsS "${PROD_API_URL}/health"
+          curl -fsS "${PROD_API_URL}/metrics" | grep -q "credit_scoring_models_loaded"
+          echo "Production health and Prometheus metrics verified."

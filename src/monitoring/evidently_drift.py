@@ -48,8 +48,12 @@ def simulate_drifted_batch(df: pd.DataFrame, seed: int = 42) -> pd.DataFrame:
 
     drifted["LIMIT_BAL"] = drifted["LIMIT_BAL"] * 0.65
     drifted["BILL_AMT1"] = drifted["BILL_AMT1"] * 1.45 + 15000.0
-    drifted["PAY_0"] = np.clip(drifted["PAY_0"] + rng.choice([0, 1, 2], size=len(drifted), p=[0.4, 0.35, 0.25]), -2, 8)
-    drifted["PAY_2"] = np.clip(drifted["PAY_2"] + rng.choice([0, 1], size=len(drifted), p=[0.6, 0.4]), -2, 8)
+    drifted["PAY_0"] = np.clip(
+        drifted["PAY_0"] + rng.choice([0, 1, 2], size=len(drifted), p=[0.4, 0.35, 0.25]), -2, 8
+    )
+    drifted["PAY_2"] = np.clip(
+        drifted["PAY_2"] + rng.choice([0, 1], size=len(drifted), p=[0.6, 0.4]), -2, 8
+    )
     drifted["AGE"] = np.clip(drifted["AGE"] - 6, 18, 90)
 
     flip_mask = (drifted[TARGET_COL] == 0) & (rng.random(len(drifted)) < 0.18)
@@ -82,7 +86,9 @@ def extract_dataset_drift(report_dict: dict) -> dict:
                 "dataset_drift_detected": bool(res["dataset_drift"]),
                 "number_of_columns": int(res.get("number_of_columns", 0)),
                 "number_of_drifted_columns": int(res.get("number_of_drifted_columns", 0)),
-                "share_of_drifted_columns": round(float(res.get("share_of_drifted_columns", 0.0)), 4),
+                "share_of_drifted_columns": round(
+                    float(res.get("share_of_drifted_columns", 0.0)), 4
+                ),
             }
     return {
         "dataset_drift_detected": False,
@@ -237,7 +243,9 @@ def run_drift_monitoring(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run Evidently AI data & concept drift monitoring.")
+    parser = argparse.ArgumentParser(
+        description="Run Evidently AI data & concept drift monitoring."
+    )
     parser.add_argument("--reference", type=str, default="data/processed/train.csv")
     parser.add_argument("--current", type=str, default="data/processed/test.csv")
     parser.add_argument("--model", type=str, default="models/credit_nn.onnx")
