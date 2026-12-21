@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Credit Scoring PD — MLOps Demo</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --ok: #22c55e; --risk: #ef4444; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding: 24px; }
+    .container { max-width: 960px; margin: 0 auto; display: grid; gap: 20px; }
+    .card { background: var(--card); border-radius: 12px; padding: 20px; border: 1px solid #334155; }
+    h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    h2 { margin: 0 0 12px; font-size: 1.1rem; color: var(--accent); }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--muted); }
+    input, select { background: #0f172a; color: var(--text); border: 1px solid #475569; border-radius: 6px; padding: 8px; font-size: 0.95rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    button { background: var(--accent); color: #0f172a; border: none; border-radius: 8px; padding: 10px 16px; font-weight: 600; cursor: pointer; }
+    button.secondary { background: #334155; color: var(--text); }
+    .result-box { display: none; margin-top: 16px; padding: 16px; border-radius: 8px; background: #0f172a; border-left: 4px solid var(--accent); }
+    .bar-bg { height: 10px; background: #334155; border-radius: 6px; overflow: hidden; margin: 10px 0; }
+    .bar-fill { height: 100%; width: 0%; transition: width 0.3s ease; }
+    pre { background: #0f172a; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 0.85rem; color: #cbd5e1; margin: 0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>Credit Scoring PD System</h1>
+      <div class="muted" id="healthStatus">Проверка подключения к ONNX API...</div>
+    </div>
+
+    <div class="card">
+      <h2>Параметры клиента и A/B-маршрутизация</h2>
+      <div class="grid">
+        <label>Кредитный лимит (LIMIT_BAL)<input id="LIMIT_BAL" type="number" value="50000" /></label>
+        <label>Возраст (AGE)<input id="AGE" type="number" value="32" /></label>
+        <label>Статус последнего платежа (PAY_0)<input id="PAY_0" type="number" value="0" /></label>
+        <label>Статус 2 мес. назад (PAY_2)<input id="PAY_2" type="number" value="0" /></label>
+        <label>Счёт за последний месяц (BILL_AMT1)<input id="BILL_AMT1" type="number" value="12000" /></label>
+        <label>Платёж за последний месяц (PAY_AMT1)<input id="PAY_AMT1" type="number" value="3500" /></label>
+        <label>Версия модели (A/B)
+          <select id="modelVersion">
+            <option value="auto">Auto (A/B split 50/50)</option>
+            <option value="v1_fp32">v1_fp32 (ONNX FP32)</option>
+            <option value="v2_int8">v2_int8 (ONNX INT8)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="actions">
+        <button onclick="runPredict()">Рассчитать риск дефолта</button>
+        <button class="secondary" onclick="fillPreset('low')">Пример: надёжный клиент</button>
+        <button class="secondary" onclick="fillPreset('high')">Пример: высокий риск</button>
+      </div>
+
+      <div class="result-box" id="resultBox">
+        <strong id="verdictText"></strong>
+        <div class="bar-bg"><div class="bar-fill" id="probBar"></div></div>
+        <div class="muted" id="metaText"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Статистика A/B-тестирования (Live)</h2>
+      <pre id="abStats">Загрузка...</pre>
+    </div>
+  </div>
+
+  <script>
+    const baseClient = {
+      LIMIT_BAL: 50000, SEX: 2, EDUCATION: 2, MARRIAGE: 1, AGE: 32,
+      PAY_0: 0, PAY_2: 0, PAY_3: 0, PAY_4: 0, PAY_5: 0, PAY_6: 0,
+      BILL_AMT1: 12000, BILL_AMT2: 11000, BILL_AMT3: 10500, BILL_AMT4: 9000, BILL_AMT5: 8000, BILL_AMT6: 7500,
+      PAY_AMT1: 3500, PAY_AMT2: 3000, PAY_AMT3: 2500, PAY_AMT4: 2000, PAY_AMT5: 2000, PAY_AMT6: 2000
+    };
+
+    function fillPreset(type) {
+      if (type === "low") {
+        document.getElementById("LIMIT_BAL").value = 200000;
+        document.getElementById("AGE").value = 38;
+        document.getElementById("PAY_0").value = -1;
+        document.getElementById("PAY_2").value = -1;
+        document.getElementById("BILL_AMT1").value = 8000;
+        document.getElementById("PAY_AMT1").value = 8000;
+      } else {
+        document.getElementById("LIMIT_BAL").value = 20000;
+        document.getElementById("AGE").value = 24;
+        document.getElementById("PAY_0").value = 2;
+        document.getElementById("PAY_2").value = 2;
+        document.getElementById("BILL_AMT1").value = 19500;
+        document.getElementById("PAY_AMT1").value = 0;
+      }
+    }
+
+    async function refreshStatus() {
+      try {
+        const h = await fetch("/api/health").then(r => r.json());
+        document.getElementById("healthStatus").textContent =
+          `API: ${h.status.toUpperCase()} | Загруженные модели: ${h.loaded_versions.join(", ")} | A/B split v2: ${h.ab_test_split}`;
+        const ab = await fetch("/api/ab-stats").then(r => r.json());
+        document.getElementById("abStats").textContent = JSON.stringify(ab, null, 2);
+      } catch (e) {
+        document.getElementById("healthStatus").textContent = "Ошибка подключения к API: " + e.message;
+      }
+    }
+
+    async function runPredict() {
+      const payload = {
+        ...baseClient,
+        LIMIT_BAL: Number(document.getElementById("LIMIT_BAL").value),
+        AGE: Number(document.getElementById("AGE").value),
+        PAY_0: Number(document.getElementById("PAY_0").value),
+        PAY_2: Number(document.getElementById("PAY_2").value),
+        BILL_AMT1: Number(document.getElementById("BILL_AMT1").value),
+        PAY_AMT1: Number(document.getElementById("PAY_AMT1").value)
+      };
+      const version = document.getElementById("modelVersion").value;
+      const resp = await fetch(`/api/predict?model_version=${version}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await resp.json();
+      const pct = (data.default_probability * 100).toFixed(1);
+      const isRisk = data.default_prediction === 1;
+
+      const box = document.getElementById("resultBox");
+      box.style.display = "block";
+      box.style.borderLeftColor = isRisk ? "#ef4444" : "#22c55e";
+      document.getElementById("verdictText").textContent =
+        isRisk ? `Высокий риск дефолта (${pct}%)` : `Низкий риск дефолта (${pct}%)`;
+      const bar = document.getElementById("probBar");
+      bar.style.width = `${pct}%`;
+      bar.style.background = isRisk ? "#ef4444" : "#22c55e";
+      document.getElementById("metaText").textContent =
+        `Модель: ${data.model_version} | Порог: ${data.threshold_used} | Latency: ${data.latency_ms} ms`;
+
+      refreshStatus();
+    }
+
+    refreshStatus();
+  </script>
+</body>
+</html>
