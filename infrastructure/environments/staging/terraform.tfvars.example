@@ -1,0 +1,5 @@
+cloud_id              = "b1g00000000000000000"
+folder_id             = "b1g11111111111111111"
+zone                  = "ru-central1-a"
+bucket_suffix         = "bank-mlops-01"
+allowed_ingress_cidrs = ["10.0.0.0/8"]
