@@ -1,0 +1,37 @@
+name: Deploy to Staging
+
+on:
+  workflow_run:
+    workflows: ["Build, Test, Security & Monitor"]
+    types: [completed]
+    branches: [mlops-production, main]
+  workflow_dispatch:
+
+jobs:
+  deploy-staging:
+    name: Deploy to Staging Kubernetes
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy manifests to Staging cluster
+        env:
+          KUBECONFIG_B64: ${{ secrets.KUBECONFIG_STAGING }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          if [ -z "$KUBECONFIG_B64" ]; then
+            echo "KUBECONFIG_STAGING secret is not configured — running dry-run deployment validation."
+            docker run --rm -v "${{ github.workspace }}/deployment/kubernetes:/manifests" \
+              ghcr.io/yannh/kubeconform:latest -strict -summary /manifests
+            echo "Staging dry-run passed for image tag: ${IMAGE_TAG}"
+            exit 0
+          fi
+
+          mkdir -p ~/.kube
+          echo "$KUBECONFIG_B64" | base64 -d > ~/.kube/config
+          kubectl apply -f deployment/kubernetes/namespace.yaml
+          kubectl apply -f deployment/kubernetes/
+          kubectl rollout status deployment/credit-scoring-backend -n credit-scoring --timeout=180s
+          kubectl rollout status deployment/credit-scoring-frontend -n credit-scoring --timeout=120s

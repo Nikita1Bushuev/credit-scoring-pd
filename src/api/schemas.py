@@ -31,3 +31,5 @@ class PredictionResponse(BaseModel):
     default_prediction: int
     default_probability: float
     threshold_used: float
+    model_version: str
+    latency_ms: float

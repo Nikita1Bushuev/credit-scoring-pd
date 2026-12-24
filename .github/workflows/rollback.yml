@@ -1,0 +1,42 @@
+name: Rollback Deployment
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target environment"
+        required: true
+        type: choice
+        options:
+          - staging
+          - production
+      revision:
+        description: "Optional Kubernetes revision number (empty = previous revision)"
+        required: false
+        default: ""
+
+jobs:
+  rollback:
+    name: Rollback Credit Scoring Deployment
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - name: Rollback Kubernetes deployment
+        env:
+          KUBECONFIG_B64: ${{ inputs.environment == 'production' && secrets.KUBECONFIG_PROD || secrets.KUBECONFIG_STAGING }}
+          REVISION: ${{ inputs.revision }}
+        run: |
+          if [ -z "$KUBECONFIG_B64" ]; then
+            echo "No KUBECONFIG configured for ${{ inputs.environment }} — dry-run rollback plan:"
+            echo "kubectl rollout undo deployment/credit-scoring-backend -n credit-scoring"
+            exit 0
+          fi
+
+          mkdir -p ~/.kube
+          echo "$KUBECONFIG_B64" | base64 -d > ~/.kube/config
+          if [ -n "$REVISION" ]; then
+            kubectl rollout undo deployment/credit-scoring-backend -n credit-scoring --to-revision="${REVISION}"
+          else
+            kubectl rollout undo deployment/credit-scoring-backend -n credit-scoring
+          fi
+          kubectl rollout status deployment/credit-scoring-backend -n credit-scoring --timeout=180s

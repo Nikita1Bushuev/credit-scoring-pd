@@ -1,0 +1,60 @@
+{
+  "threshold": 0.3,
+  "auc_drop_threshold": 0.03,
+  "reference_samples": 3000,
+  "current_samples": 3000,
+  "current_batch": {
+    "data_drift": {
+      "dataset_drift_detected": false,
+      "number_of_columns": 32,
+      "number_of_drifted_columns": 0,
+      "share_of_drifted_columns": 0.0
+    },
+    "reference_metrics": {
+      "roc_auc": 0.7758,
+      "precision": 0.5393,
+      "recall": 0.5314,
+      "f1": 0.5353,
+      "default_rate_true": 0.2283,
+      "default_rate_pred": 0.225
+    },
+    "current_metrics": {
+      "roc_auc": 0.7859,
+      "precision": 0.5427,
+      "recall": 0.5502,
+      "f1": 0.5464,
+      "default_rate_true": 0.2157,
+      "default_rate_pred": 0.2187
+    },
+    "auc_drop": -0.0101,
+    "performance_decay_detected": false,
+    "retraining_required": false
+  },
+  "simulated_drift_scenario": {
+    "data_drift": {
+      "dataset_drift_detected": false,
+      "number_of_columns": 32,
+      "number_of_drifted_columns": 5,
+      "share_of_drifted_columns": 0.1562
+    },
+    "reference_metrics": {
+      "roc_auc": 0.7758,
+      "precision": 0.5393,
+      "recall": 0.5314,
+      "f1": 0.5353,
+      "default_rate_true": 0.2283,
+      "default_rate_pred": 0.225
+    },
+    "current_metrics": {
+      "roc_auc": 0.6473,
+      "precision": 0.5091,
+      "recall": 0.4995,
+      "f1": 0.5043,
+      "default_rate_true": 0.355,
+      "default_rate_pred": 0.3483
+    },
+    "auc_drop": 0.1285,
+    "performance_decay_detected": true,
+    "retraining_required": true
+  }
+}

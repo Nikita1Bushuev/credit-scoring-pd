@@ -54,3 +54,15 @@ gx/
 
 !data/raw/*.dvc
 !reports/*.json
+
+!reports/*.md
+
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+.terraform.lock.hcl
+
+monitoring/reports/*.html
