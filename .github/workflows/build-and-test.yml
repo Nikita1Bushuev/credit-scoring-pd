@@ -76,21 +76,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Security scan — IaC & Kubernetes misconfigurations (Trivy)
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          scan-type: "config"
-          scan-ref: "infrastructure"
-          severity: "HIGH,CRITICAL"
-          exit-code: "1"
+      - name: Security scan — Terraform IaC misconfigurations (Trivy)
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" \
+            aquasec/trivy:latest config --severity HIGH,CRITICAL --exit-code 1 /project/infrastructure
 
       - name: Security scan — Kubernetes manifests (Trivy)
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          scan-type: "config"
-          scan-ref: "deployment/kubernetes"
-          severity: "HIGH,CRITICAL"
-          exit-code: "1"
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" \
+            aquasec/trivy:latest config --severity HIGH,CRITICAL --exit-code 1 /project/deployment/kubernetes
 
       - name: Build backend multi-stage Docker image
         run: docker build --build-arg DVC_PULL=false -t credit-scoring-backend:${{ github.sha }} -f Dockerfile .
@@ -99,31 +93,21 @@ jobs:
         run: docker build -t credit-scoring-frontend:${{ github.sha }} -f frontend/Dockerfile ./frontend
 
       - name: Vulnerability scan — Backend Docker image (Trivy)
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          image-ref: "credit-scoring-backend:${{ github.sha }}"
-          format: "table"
-          severity: "HIGH,CRITICAL"
-          ignore-unfixed: true
-          exit-code: "0"
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:latest image --format table --severity HIGH,CRITICAL --ignore-unfixed --exit-code 0 \
+            credit-scoring-backend:${{ github.sha }}
 
       - name: Vulnerability scan — Frontend Docker image (Trivy)
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          image-ref: "credit-scoring-frontend:${{ github.sha }}"
-          format: "table"
-          severity: "HIGH,CRITICAL"
-          ignore-unfixed: true
-          exit-code: "0"
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:latest image --format table --severity HIGH,CRITICAL --ignore-unfixed --exit-code 0 \
+            credit-scoring-frontend:${{ github.sha }}
 
       - name: Vulnerability scan — Python dependencies (Trivy FS)
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          scan-type: "fs"
-          scan-ref: "."
-          severity: "HIGH,CRITICAL"
-          ignore-unfixed: true
-          exit-code: "0"
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/project" \
+            aquasec/trivy:latest fs --format table --severity HIGH,CRITICAL --ignore-unfixed --exit-code 0 /project
 
   monitor-verification:
     name: "4. Smoke Test & Monitoring Verification"
